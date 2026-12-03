@@ -30,6 +30,22 @@ class AppointmentAdmin(admin.ModelAdmin):
     list_per_page = 20
     readonly_fields = ('created_at', 'updated_at')
 
+    fieldsets = (
+        ('Participants', {
+            'fields': ('doctor', 'patient'),
+        }),
+        ('Rendez-vous', {
+            'fields': ('appointment_date', 'duration_minutes', 'status', 'reason'),
+        }),
+        ('Ordonnance', {
+            'fields': ('prescription',),
+        }),
+        ('Informations système', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',),
+        }),
+    )
+
     actions = ['confirm_appointments', 'cancel_appointments']
 
     @admin.action(description="Confirmer les rendez-vous sélectionnés")

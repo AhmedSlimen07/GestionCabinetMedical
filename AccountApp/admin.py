@@ -31,6 +31,21 @@ class DoctorAdmin(admin.ModelAdmin):
     ordering = ('last_name', 'first_name')
     filter_horizontal = ('specialties',)
 
+    fieldsets = (
+        ('Compte', {
+            'fields': ('username', 'password'),
+        }),
+        ('Informations personnelles', {
+            'fields': ('first_name', 'last_name', 'email', 'phone'),
+        }),
+        ('Informations professionnelles', {
+            'fields': ('license_number', 'specialties'),
+        }),
+        ('Statut et dates', {
+            'fields': ('is_active', 'date_joined', 'last_login'),
+        }),
+    )
+
     @admin.display(description='Spécialités')
     def get_specialties(self, obj):
         return ", ".join(s.name for s in obj.specialties.all())
@@ -54,6 +69,21 @@ class PatientAdmin(admin.ModelAdmin):
         'national_id', 'phone',
     )
     ordering = ('last_name', 'first_name')
+
+    fieldsets = (
+        ('Compte', {
+            'fields': ('username', 'password'),
+        }),
+        ('Informations personnelles', {
+            'fields': ('first_name', 'last_name', 'email', 'phone', 'birth_date'),
+        }),
+        ('Identité', {
+            'fields': ('national_id',),
+        }),
+        ('Statut et dates', {
+            'fields': ('is_active', 'date_joined', 'last_login'),
+        }),
+    )
 
     def get_readonly_fields(self, request, obj=None):
         base = ('date_joined', 'last_login')
