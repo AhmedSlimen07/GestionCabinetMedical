@@ -1,49 +1,59 @@
+from datetime import timedelta
+
 from django.contrib import admin
+from django.utils import timezone
+
 from .models import Appointment
+
+
+class DateRangeFilter(admin.SimpleListFilter):
+    title = "date du rendez-vous"
+    parameter_name = "date_range"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("today", "Aujourd'hui"),
+            ("week", "Cette semaine"),
+            ("upcoming", "À venir"),
+        )
+
+    def queryset(self, request, queryset):
+        today = timezone.localdate()
+        if self.value() == "today":
+            return queryset.filter(appointment_date__date=today)
+        if self.value() == "week":
+            start = today - timedelta(days=today.weekday())
+            end = start + timedelta(days=7)
+            return queryset.filter(
+                appointment_date__date__gte=start,
+                appointment_date__date__lt=end,
+            )
+        if self.value() == "upcoming":
+            return queryset.filter(appointment_date__gt=timezone.now())
+        return queryset
+
+
+class AppointmentInline(admin.StackedInline):
+    model = Appointment
+    extra = 1
 
 
 @admin.register(Appointment)
 class AppointmentAdmin(admin.ModelAdmin):
-    list_display = (
-        'id', 'doctor', 'patient', 'appointment_date',
-        'duration_minutes', 'status', 'reason', 'prescription',
-        'created_at', 'updated_at',
-    )
-    list_display_links = ('id',)
-    list_editable = (
-        'doctor', 'patient', 'appointment_date',
-        'duration_minutes', 'status', 'reason',
-    )
-    list_filter = (
-        'status', 'doctor', 'doctor__specialties', 'patient',
-        'appointment_date', 'duration_minutes', 'created_at', 'updated_at',
-    )
+    list_display = ('appointment_date', 'doctor', 'patient', 'duration_minutes', 'status')
+    list_filter = ('status', 'doctor', DateRangeFilter)
     search_fields = (
-        'reason', 'status',
-        'doctor__first_name', 'doctor__last_name', 'doctor__username',
-        'doctor__license_number', 'doctor__phone',
-        'patient__first_name', 'patient__last_name', 'patient__username',
-        'patient__national_id', 'patient__phone',
+        'patient__last_name', 'patient__national_id',
+        'doctor__last_name', 'doctor__license_number',
     )
-    ordering = ('appointment_date',)
-    date_hierarchy = 'appointment_date'
-    list_per_page = 20
+    ordering = ('-appointment_date',)
     readonly_fields = ('created_at', 'updated_at')
 
     fieldsets = (
-        ('Participants', {
-            'fields': ('doctor', 'patient'),
-        }),
-        ('Rendez-vous', {
-            'fields': ('appointment_date', 'duration_minutes', 'status', 'reason'),
-        }),
-        ('Ordonnance', {
-            'fields': ('prescription',),
-        }),
-        ('Informations système', {
-            'fields': ('created_at', 'updated_at'),
-            'classes': ('collapse',),
-        }),
+        ("Participants", {"fields": ("doctor", "patient")}),
+        ("Planification", {"fields": ("appointment_date", "duration_minutes", "status")}),
+        ("Dossier", {"fields": ("reason", "prescription")}),
+        ("Suivi", {"fields": ("created_at", "updated_at")}),
     )
 
     actions = ['confirm_appointments', 'cancel_appointments']

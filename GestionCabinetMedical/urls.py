@@ -19,8 +19,11 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 
+#dispatcher URL
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('',include('AccountApp.urls')),
+    path('doctors/',views.getDoctorList, name='accountapp_doctors'),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
