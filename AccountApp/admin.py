@@ -36,7 +36,8 @@ class DoctorAdmin(admin.ModelAdmin):
         return ", ".join(s.name for s in obj.specialties.all())
 
     def get_readonly_fields(self, request, obj=None):
-        return ('license_number',) if obj else ()
+        base = ('date_joined', 'last_login')
+        return base + ('license_number',) if obj else base
 
 
 @admin.register(Patient)
@@ -55,4 +56,5 @@ class PatientAdmin(admin.ModelAdmin):
     ordering = ('last_name', 'first_name')
 
     def get_readonly_fields(self, request, obj=None):
-        return ('national_id',) if obj else ()
+        base = ('date_joined', 'last_login')
+        return base + ('national_id',) if obj else base

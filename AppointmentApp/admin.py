@@ -10,13 +10,10 @@ class AppointmentAdmin(admin.ModelAdmin):
         'created_at', 'updated_at',
     )
     list_display_links = ('id',)
-
-    # Modifiables directement dans la liste
     list_editable = (
         'doctor', 'patient', 'appointment_date',
         'duration_minutes', 'status', 'reason',
     )
-
     list_filter = (
         'status', 'doctor', 'doctor__specialties', 'patient',
         'appointment_date', 'duration_minutes', 'created_at', 'updated_at',
@@ -31,3 +28,16 @@ class AppointmentAdmin(admin.ModelAdmin):
     ordering = ('appointment_date',)
     date_hierarchy = 'appointment_date'
     list_per_page = 20
+    readonly_fields = ('created_at', 'updated_at')
+
+    actions = ['confirm_appointments', 'cancel_appointments']
+
+    @admin.action(description="Confirmer les rendez-vous sélectionnés")
+    def confirm_appointments(self, request, queryset):
+        count = queryset.update(status=Appointment.Status.CONFIRMED)
+        self.message_user(request, f"{count} rendez-vous confirmé(s).")
+
+    @admin.action(description="Annuler les rendez-vous sélectionnés")
+    def cancel_appointments(self, request, queryset):
+        count = queryset.update(status=Appointment.Status.CANCELLED)
+        self.message_user(request, f"{count} rendez-vous annulé(s).")
