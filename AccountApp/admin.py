@@ -9,6 +9,8 @@ admin.site.register(User, UserAdmin)
 @admin.register(Specialty)
 class SpecialtyAdmin(admin.ModelAdmin):
     list_display = ('id', 'name')
+    list_display_links = ('id',)
+    list_editable = ('name',)
     search_fields = ('name',)
     ordering = ('name',)
 
@@ -19,6 +21,8 @@ class DoctorAdmin(admin.ModelAdmin):
         'id', 'username', 'first_name', 'last_name', 'email',
         'license_number', 'phone', 'get_specialties', 'is_active', 'date_joined',
     )
+    list_display_links = ('id', 'username')
+    list_editable = ('first_name', 'last_name', 'email', 'phone', 'is_active')
     list_filter = ('specialties', 'is_active', 'date_joined')
     search_fields = (
         'username', 'first_name', 'last_name', 'email',
@@ -41,6 +45,8 @@ class PatientAdmin(admin.ModelAdmin):
         'id', 'username', 'first_name', 'last_name', 'email',
         'national_id', 'phone', 'birth_date', 'is_active', 'date_joined',
     )
+    list_display_links = ('id', 'username')
+    list_editable = ('first_name', 'last_name', 'email', 'phone', 'birth_date', 'is_active')
     list_filter = ('birth_date', 'is_active', 'date_joined')
     search_fields = (
         'username', 'first_name', 'last_name', 'email',
