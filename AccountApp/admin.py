@@ -2,6 +2,22 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
 from .models import Doctor, Patient, Specialty, User
+from AppointmentApp.models import Appointment
+
+
+class AppointmentStacked(admin.StackedInline):
+    model = Appointment
+    extra = 1
+    fields = ('patient', 'appointment_date', 'duration_minutes', 'status', 'reason', 'prescription')
+    show_change_link = True
+
+
+class AppointmentTabular(admin.TabularInline):
+    model = Appointment
+    extra = 1
+    fields = ('doctor', 'appointment_date', 'duration_minutes', 'status', 'reason', 'prescription')
+    show_change_link = True
+
 
 admin.site.register(User, UserAdmin)
 
@@ -30,6 +46,7 @@ class DoctorAdmin(admin.ModelAdmin):
     )
     ordering = ('last_name', 'first_name')
     filter_horizontal = ('specialties',)
+    inlines = [AppointmentStacked]
 
     fieldsets = (
         ('Compte', {
@@ -69,6 +86,7 @@ class PatientAdmin(admin.ModelAdmin):
         'national_id', 'phone',
     )
     ordering = ('last_name', 'first_name')
+    inlines = [AppointmentTabular]
 
     fieldsets = (
         ('Compte', {
